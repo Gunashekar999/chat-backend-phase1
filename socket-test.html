@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real-Time Chat Test</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    input,
+    button {
+      padding: 10px;
+      margin: 5px 0;
+    }
+
+    input {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    #status {
+      font-weight: bold;
+    }
+
+    #messages {
+      margin-top: 20px;
+      padding: 15px;
+      border: 1px solid #ccc;
+      min-height: 150px;
+    }
+
+    .message {
+      padding: 8px;
+      margin: 5px 0;
+      background: #f1f1f1;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Real-Time Chat Test</h1>
+
+  <p id="status">Connecting...</p>
+
+  <h3>1. Join Chat Room</h3>
+
+  <input
+    type="text"
+    id="chatId"
+    value="6a4e853625461382f755fb56"
+    placeholder="Enter Chat ID"
+  />
+
+  <button onclick="joinChat()">
+    Join Chat
+  </button>
+
+  <h3>2. Send Real-Time Message</h3>
+
+  <input
+    type="text"
+    id="messageInput"
+    placeholder="Type message"
+  />
+
+  <button onclick="sendMessage()">
+    Send Message
+  </button>
+
+  <h3>Received Messages</h3>
+
+  <div id="messages">
+    No messages yet
+  </div>
+
+  <script src="http://localhost:5000/socket.io/socket.io.js"></script>
+
+  <script>
+    const socket = io('http://localhost:5000');
+
+    const statusElement =
+      document.getElementById('status');
+
+    const messagesElement =
+      document.getElementById('messages');
+
+    // Socket connected
+    socket.on('connect', () => {
+      console.log('Connected:', socket.id);
+
+      statusElement.innerText =
+        'Connected successfully! Socket ID: ' +
+        socket.id;
+    });
+
+    // Join chat room
+    function joinChat() {
+      const chatId =
+        document.getElementById('chatId').value.trim();
+
+      if (!chatId) {
+        alert('Enter Chat ID');
+        return;
+      }
+
+      socket.emit('join chat', chatId);
+
+      alert('Joined chat room: ' + chatId);
+
+      console.log('Joined chat:', chatId);
+    }
+
+    // Send real-time message
+    function sendMessage() {
+      const chatId =
+        document.getElementById('chatId').value.trim();
+
+      const content =
+        document.getElementById('messageInput').value.trim();
+
+      if (!chatId || !content) {
+        alert('Chat ID and message are required');
+        return;
+      }
+
+      const messageData = {
+        chatId: chatId,
+        content: content,
+        sender: {
+          name: 'Test User'
+        }
+      };
+
+      socket.emit('new message', messageData);
+
+      console.log('Message sent:', messageData);
+
+      document.getElementById('messageInput').value = '';
+    }
+
+    // Receive real-time message
+    socket.on('message received', (messageData) => {
+      console.log('Message received:', messageData);
+
+      if (messagesElement.innerText === 'No messages yet') {
+        messagesElement.innerHTML = '';
+      }
+
+      const messageDiv =
+        document.createElement('div');
+
+      messageDiv.className = 'message';
+
+      messageDiv.innerText =
+        (messageData.sender?.name || 'User') +
+        ': ' +
+        messageData.content;
+
+      messagesElement.appendChild(messageDiv);
+    });
+
+    // Socket disconnected
+    socket.on('disconnect', () => {
+      statusElement.innerText = 'Disconnected';
+    });
+
+    // Connection error
+    socket.on('connect_error', (error) => {
+      console.error(error);
+
+      statusElement.innerText =
+        'Connection failed: ' + error.message;
+    });
+  </script>
+</body>
+</html>
