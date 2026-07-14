@@ -1,6 +1,22 @@
 const mongoose = require('mongoose');
 
-// Basic message schema planning (Phase 1) — fully used starting Phase 2
+const reactionSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    emoji: {
+      type: String,
+      required: true,
+    },
+  },
+  {
+    _id: false,
+  }
+);
+
 const messageSchema = new mongoose.Schema(
   {
     chatId: {
@@ -8,24 +24,36 @@ const messageSchema = new mongoose.Schema(
       ref: 'Chat',
       required: true,
     },
+
     sender: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
     },
+
     content: {
       type: String,
-      required: true,
       trim: true,
+      required: true,
     },
+
     readBy: [
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
       },
     ],
+
+    reactions: [reactionSchema],
+edited: {
+  type: Boolean,
+  default: false,
+},
   },
-  { timestamps: true }
+  
+  {
+    timestamps: true,
+  }
 );
 
 module.exports = mongoose.model('Message', messageSchema);

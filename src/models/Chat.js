@@ -1,13 +1,19 @@
 const mongoose = require('mongoose');
 
-// Basic chat schema planning (Phase 1) — fully used starting Phase 2
+// ======================================
+// CHAT SCHEMA
+// ======================================
+
 const chatSchema = new mongoose.Schema(
   {
+    // personal | group
     chatType: {
       type: String,
       enum: ['personal', 'group'],
       required: true,
     },
+
+    // Chat members
     participants: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -15,20 +21,44 @@ const chatSchema = new mongoose.Schema(
         required: true,
       },
     ],
+
+    // Group fields
     groupName: {
       type: String,
       trim: true,
+      default: '',
     },
+
+    groupDescription: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+
+    groupImage: {
+      type: String,
+      default: '',
+    },
+
     groupAdmin: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
+      default: null,
     },
+
+    // Latest message
     lastMessage: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Message',
+      default: null,
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 
-module.exports = mongoose.model('Chat', chatSchema);
+module.exports = mongoose.model(
+  'Chat',
+  chatSchema
+);

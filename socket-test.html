@@ -2,8 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Real-Time Chat Test</title>
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>Real-Time Chat JWT Test</title>
 
   <style>
     body {
@@ -14,22 +18,40 @@
     }
 
     input,
+    textarea,
     button {
       padding: 10px;
       margin: 5px 0;
+      font-size: 14px;
     }
 
-    input {
+    input,
+    textarea {
       width: 100%;
       box-sizing: border-box;
     }
 
-    button {
-      cursor: pointer;
+    textarea {
+      min-height: 100px;
+      resize: vertical;
     }
 
-    #status {
+    button {
+      cursor: pointer;
+      margin-right: 5px;
+    }
+
+    #status,
+    #readStatus {
       font-weight: bold;
+      padding: 10px;
+      background: #f1f1f1;
+      border-radius: 5px;
+    }
+
+    #readStatus {
+      margin-top: 15px;
+      background: #e8f5e9;
     }
 
     #messages {
@@ -43,21 +65,40 @@
       padding: 8px;
       margin: 5px 0;
       background: #f1f1f1;
+      border-radius: 4px;
     }
   </style>
 </head>
 
 <body>
-  <h1>Real-Time Chat Test</h1>
 
-  <p id="status">Connecting...</p>
+  <h1>Real-Time Chat JWT Test</h1>
 
-  <h3>1. Join Chat Room</h3>
+  <p id="status">
+    Not connected
+  </p>
+
+  <h3>1. Enter JWT Token</h3>
+
+  <textarea
+    id="tokenInput"
+    placeholder="Paste your JWT token here"
+  ></textarea>
+
+  <button onclick="connectSocket()">
+    Connect with JWT
+  </button>
+
+  <button onclick="disconnectSocket()">
+    Disconnect
+  </button>
+
+  <h3>2. Join Chat Room</h3>
 
   <input
     type="text"
     id="chatId"
-    value="6a4e853625461382f755fb56"
+    value="6a4fb68a8c8f7449239e2eca"
     placeholder="Enter Chat ID"
   />
 
@@ -65,7 +106,11 @@
     Join Chat
   </button>
 
-  <h3>2. Send Real-Time Message</h3>
+  <button onclick="leaveChat()">
+    Leave Chat
+  </button>
+
+  <h3>3. Send Real-Time Message</h3>
 
   <input
     type="text"
@@ -77,6 +122,16 @@
     Send Message
   </button>
 
+  <h3>4. Read Receipt Test</h3>
+
+  <button onclick="markMessagesRead()">
+    Mark Messages Read
+  </button>
+
+  <p id="readStatus">
+    No read receipt yet
+  </p>
+
   <h3>Received Messages</h3>
 
   <div id="messages">
@@ -86,101 +141,450 @@
   <script src="http://localhost:5000/socket.io/socket.io.js"></script>
 
   <script>
-    const socket = io('http://localhost:5000');
+    let socket = null;
 
     const statusElement =
       document.getElementById('status');
 
+    const readStatusElement =
+      document.getElementById('readStatus');
+
     const messagesElement =
       document.getElementById('messages');
 
-    // Socket connected
-    socket.on('connect', () => {
-      console.log('Connected:', socket.id);
+    // ==========================================
+    // CONNECT SOCKET WITH JWT
+    // ==========================================
 
-      statusElement.innerText =
-        'Connected successfully! Socket ID: ' +
-        socket.id;
-    });
+    function connectSocket() {
+      let token =
+        document
+          .getElementById('tokenInput')
+          .value
+          .trim();
 
-    // Join chat room
-    function joinChat() {
-      const chatId =
-        document.getElementById('chatId').value.trim();
+      if (!token) {
+        alert(
+          'Paste your JWT token first'
+        );
 
-      if (!chatId) {
-        alert('Enter Chat ID');
         return;
       }
 
-      socket.emit('join chat', chatId);
+      if (socket) {
+        socket.removeAllListeners();
+        socket.disconnect();
+      }
 
-      alert('Joined chat room: ' + chatId);
+      statusElement.innerText =
+        'Connecting with JWT...';
 
-      console.log('Joined chat:', chatId);
+      readStatusElement.innerText =
+        'No read receipt yet';
+
+      socket = io(
+        'http://localhost:5000',
+        {
+          auth: {
+            token: token
+          },
+
+          reconnection: false
+        }
+      );
+
+      // ========================================
+      // SOCKET CONNECTED
+      // ========================================
+
+      socket.on('connect', () => {
+        console.log(
+          'Socket transport connected:',
+          socket.id
+        );
+
+        statusElement.innerText =
+          'Connected! Waiting for authentication confirmation...';
+      });
+
+      // ========================================
+      // JWT AUTHENTICATION CONFIRMED
+      // ========================================
+
+      socket.on('connected', (data) => {
+        console.log(
+          'Authenticated successfully:',
+          data
+        );
+
+        statusElement.innerText =
+          'Authenticated successfully! ' +
+          'User ID: ' +
+          data.userId +
+          ' | Socket ID: ' +
+          socket.id;
+      });
+
+      // ========================================
+      // CHAT JOIN SUCCESS
+      // ========================================
+
+      socket.on('chat joined', (data) => {
+        console.log(
+          'Chat joined successfully:',
+          data
+        );
+
+        alert(
+          'Joined chat room successfully: ' +
+          data.chatId
+        );
+      });
+
+      // ========================================
+      // CHAT ERROR
+      // ========================================
+
+      socket.on('chat error', (data) => {
+        console.error(
+          'Chat error:',
+          data.message
+        );
+
+        alert(
+          'Chat error: ' +
+          data.message
+        );
+      });
+
+      // ========================================
+      // CHAT LEFT
+      // ========================================
+
+      socket.on('chat left', (data) => {
+        console.log(
+          'Chat left successfully:',
+          data
+        );
+
+        alert(
+          'Left chat room successfully: ' +
+          data.chatId
+        );
+      });
+
+      // ========================================
+      // MESSAGE ERROR
+      // ========================================
+
+      socket.on(
+        'message error',
+        (data) => {
+          console.error(
+            'Message error:',
+            data.message
+          );
+
+          alert(
+            'Message error: ' +
+            data.message
+          );
+        }
+      );
+
+      // ========================================
+      // RECEIVE REAL-TIME MESSAGE
+      // ========================================
+
+      socket.on(
+        'message received',
+        (messageData) => {
+          console.log(
+            'Message received:',
+            messageData
+          );
+
+          if (
+            messagesElement.innerText ===
+            'No messages yet'
+          ) {
+            messagesElement.innerHTML = '';
+          }
+
+          const messageDiv =
+            document.createElement('div');
+
+          messageDiv.className =
+            'message';
+
+          messageDiv.innerText =
+            (messageData.sender?.name ||
+              'User') +
+            ': ' +
+            messageData.content;
+
+          messagesElement.appendChild(
+            messageDiv
+          );
+        }
+      );
+
+      // ========================================
+      // RECEIVE REAL-TIME READ RECEIPT
+      // ========================================
+
+      socket.on(
+        'messages read',
+        (data) => {
+          console.log(
+            'Messages read event:',
+            data
+          );
+
+          readStatusElement.innerText =
+            'Messages read by User ID: ' +
+            data.readBy +
+            ' | Updated messages: ' +
+            data.modifiedCount;
+        }
+      );
+
+      // ========================================
+      // SOCKET DISCONNECTED
+      // ========================================
+
+      socket.on(
+        'disconnect',
+        (reason) => {
+          console.log(
+            'Socket disconnected:',
+            reason
+          );
+
+          statusElement.innerText =
+            'Disconnected: ' +
+            reason;
+        }
+      );
+
+      // ========================================
+      // JWT / CONNECTION ERROR
+      // ========================================
+
+      socket.on(
+        'connect_error',
+        (error) => {
+          console.error(
+            'Connection error:',
+            error.message
+          );
+
+          statusElement.innerText =
+            'Connection failed: ' +
+            error.message;
+        }
+      );
     }
 
-    // Send real-time message
-    function sendMessage() {
+    // ==========================================
+    // DISCONNECT SOCKET
+    // ==========================================
+
+    function disconnectSocket() {
+      if (!socket) {
+        alert(
+          'Socket is not connected'
+        );
+
+        return;
+      }
+
+      socket.disconnect();
+
+      socket = null;
+
+      statusElement.innerText =
+        'Disconnected manually';
+    }
+
+    // ==========================================
+    // JOIN CHAT ROOM
+    // ==========================================
+
+    function joinChat() {
+      if (
+        !socket ||
+        !socket.connected
+      ) {
+        alert(
+          'Connect with a valid JWT token first'
+        );
+
+        return;
+      }
+
       const chatId =
-        document.getElementById('chatId').value.trim();
+        document
+          .getElementById('chatId')
+          .value
+          .trim();
+
+      if (!chatId) {
+        alert(
+          'Enter Chat ID'
+        );
+
+        return;
+      }
+
+      socket.emit(
+        'join chat',
+        chatId
+      );
+
+      console.log(
+        'Chat join requested:',
+        chatId
+      );
+    }
+
+    // ==========================================
+    // LEAVE CHAT ROOM
+    // ==========================================
+
+    function leaveChat() {
+      if (
+        !socket ||
+        !socket.connected
+      ) {
+        alert(
+          'Socket is not connected'
+        );
+
+        return;
+      }
+
+      const chatId =
+        document
+          .getElementById('chatId')
+          .value
+          .trim();
+
+      if (!chatId) {
+        alert(
+          'Enter Chat ID'
+        );
+
+        return;
+      }
+
+      socket.emit(
+        'leave chat',
+        chatId
+      );
+
+      console.log(
+        'Leave chat requested:',
+        chatId
+      );
+    }
+
+    // ==========================================
+    // SEND REAL-TIME MESSAGE
+    // ==========================================
+
+    function sendMessage() {
+      if (
+        !socket ||
+        !socket.connected
+      ) {
+        alert(
+          'Connect with a valid JWT token first'
+        );
+
+        return;
+      }
+
+      const chatId =
+        document
+          .getElementById('chatId')
+          .value
+          .trim();
 
       const content =
-        document.getElementById('messageInput').value.trim();
+        document
+          .getElementById('messageInput')
+          .value
+          .trim();
 
       if (!chatId || !content) {
-        alert('Chat ID and message are required');
+        alert(
+          'Chat ID and message are required'
+        );
+
         return;
       }
 
       const messageData = {
         chatId: chatId,
-        content: content,
-        sender: {
-          name: 'Test User'
-        }
+        content: content
       };
 
-      socket.emit('new message', messageData);
+      socket.emit(
+        'new message',
+        messageData
+      );
 
-      console.log('Message sent:', messageData);
+      console.log(
+        'Message send requested:',
+        messageData
+      );
 
-      document.getElementById('messageInput').value = '';
+      document
+        .getElementById('messageInput')
+        .value = '';
     }
 
-    // Receive real-time message
-    socket.on('message received', (messageData) => {
-      console.log('Message received:', messageData);
+    // ==========================================
+    // MARK MESSAGES AS READ
+    // ==========================================
 
-      if (messagesElement.innerText === 'No messages yet') {
-        messagesElement.innerHTML = '';
+    function markMessagesRead() {
+      if (
+        !socket ||
+        !socket.connected
+      ) {
+        alert(
+          'Connect with a valid JWT token first'
+        );
+
+        return;
       }
 
-      const messageDiv =
-        document.createElement('div');
+      const chatId =
+        document
+          .getElementById('chatId')
+          .value
+          .trim();
 
-      messageDiv.className = 'message';
+      if (!chatId) {
+        alert(
+          'Enter Chat ID'
+        );
 
-      messageDiv.innerText =
-        (messageData.sender?.name || 'User') +
-        ': ' +
-        messageData.content;
+        return;
+      }
 
-      messagesElement.appendChild(messageDiv);
-    });
+      socket.emit(
+        'mark messages read',
+        chatId
+      );
 
-    // Socket disconnected
-    socket.on('disconnect', () => {
-      statusElement.innerText = 'Disconnected';
-    });
-
-    // Connection error
-    socket.on('connect_error', (error) => {
-      console.error(error);
-
-      statusElement.innerText =
-        'Connection failed: ' + error.message;
-    });
+      console.log(
+        'Mark messages read requested:',
+        chatId
+      );
+    }
   </script>
 </body>
 </html>
