@@ -1,5 +1,7 @@
 const express = require('express');
 const cors = require('cors');
+const swaggerUi = require('swagger-ui-express');
+const swaggerSpec = require('./config/swagger');
 
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
@@ -50,6 +52,16 @@ app.use('/api/users', userRoutes);
 app.use('/api/chats', chatRoutes);
 
 app.use('/api/messages', messageRoutes);
+
+// ======================================
+// SWAGGER API DOCUMENTATION
+// ======================================
+
+app.use(
+  '/api-docs',
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec)
+);
 
 // ======================================
 // ERROR MIDDLEWARE
