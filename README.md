@@ -1,105 +1,177 @@
-# Real-Time Chat Application — Backend
+# Real-Time Chat Backend
 
-A secure and scalable backend for a real-time chat application built with Node.js, Express.js, MongoDB, JWT authentication, and Socket.IO.
+A scalable real-time chat backend built using Node.js, Express.js, MongoDB, JWT Authentication, and Socket.IO.
 
-This project was developed as part of an internship assignment. Phase 1 focuses on backend foundation, authentication, user management, database integration, API documentation, and testing.
+## Live Demo
+
+https://chat-backend-phase1.onrender.com
+
+## GitHub Repository
+
+https://github.com/Gunashekar999/chat-backend-phase1
 
 ---
 
 ## Features
 
 ### Authentication
-- User registration
-- User login
-- User logout
-- JWT-based authentication
-- Password hashing using bcrypt
-- Protected API routes
 
-### User Management
-- Get logged-in user profile
-- Update profile
-- List users
-- Search users by name or email
-- Get user by ID
-- Add contacts
-- Get contact list
-- Online/offline user status
-- Last seen tracking
+- Register User
+- Login User
+- JWT Authentication
+- Get Profile
+- Update Profile
 
-### Chat and Messaging
-- Create or get personal chat
-- Get logged-in user's chats
-- Send messages
-- Get chat messages
-- Store messages in MongoDB
-- Track last message
+### Users
 
-### Real-Time Communication
-- Socket.IO integration
-- Real-time socket connections
-- User-specific rooms
-- Chat room joining
-- Real-time message events
-- Message received events
-- Socket disconnect handling
+- Search Users
+- Get User By ID
+- Add Contact
+- Get Contacts
+
+### Chats
+
+- Create Personal Chat
+- Create Group Chat
+- Rename Group
+- Add Group Member
+- Remove Group Member
+- Change Group Admin
+- Get User Chats
+
+### Messages
+
+- Send Message
+- Get Messages
+- Mark Messages as Read
+- Edit Message
+- Delete Message
+- Add Emoji Reactions
+- Search Messages
+
+### Real-Time Features
+
+- Socket.IO Authentication
+- One-to-One Messaging
+- Group Messaging
+- Typing Indicator
+- Stop Typing
+- Online Status
+- Offline Status
+- Read Receipts
+- Reactions
+- Message Updates
 
 ---
 
-## Technology Stack
+## Tech Stack
 
 - Node.js
 - Express.js
-- MongoDB
+- MongoDB Atlas
 - Mongoose
-- JSON Web Token (JWT)
-- bcrypt.js
+- JWT
 - Socket.IO
-- Postman
-- Git
-- GitHub
+- Render
 
 ---
 
-## Project Structure
+## Installation
 
-```text
-chat-backend/
-├── src/
-│   ├── config/
-│   │   └── db.js
-│   │
-│   ├── controllers/
-│   │   ├── authController.js
-│   │   ├── userController.js
-│   │   └── chatController.js
-│   │
-│   ├── middleware/
-│   │   ├── authMiddleware.js
-│   │   └── errorMiddleware.js
-│   │
-│   ├── models/
-│   │   ├── User.js
-│   │   ├── Chat.js
-│   │   └── Message.js
-│   │
-│   ├── routes/
-│   │   ├── authRoutes.js
-│   │   ├── userRoutes.js
-│   │   └── chatRoutes.js
-│   │
-│   ├── utils/
-│   │   └── generateToken.js
-│   │
-│   └── app.js
-│
-├── server.js
-├── socket-test.html
-├── API_DOCUMENTATION.md
-├── DATABASE_SCHEMA.md
-├── Real-Time Chat Backend - Phase 1.postman_collection.json
-├── .env.example
-├── .gitignore
-├── package.json
-├── package-lock.json
-└── README.md
+```bash
+git clone https://github.com/Gunashekar999/chat-backend-phase1.git
+
+cd chat-backend-phase1
+
+npm install
+
+npm run dev
+```
+
+---
+
+## Environment Variables
+
+```
+PORT=
+NODE_ENV=
+MONGO_URI=
+JWT_SECRET=
+JWT_EXPIRE=
+```
+
+---
+
+## API Endpoints
+
+### Authentication
+
+POST /api/auth/register
+
+POST /api/auth/login
+
+GET /api/auth/profile
+
+PUT /api/auth/profile
+
+---
+
+### Users
+
+GET /api/users
+
+GET /api/users/:id
+
+POST /api/users/contact
+
+GET /api/users/contacts
+
+---
+
+### Chats
+
+GET /api/chats
+
+POST /api/chats
+
+POST /api/chats/group
+
+PUT /api/chats/group/:chatId
+
+PUT /api/chats/group/:chatId/add
+
+PUT /api/chats/group/:chatId/remove
+
+PUT /api/chats/group/:chatId/admin
+
+---
+
+### Messages
+
+GET /api/messages/:chatId
+
+PUT /api/messages/:chatId/read
+
+PUT /api/messages/:messageId
+
+DELETE /api/messages/:messageId
+
+PUT /api/messages/:messageId/reaction
+
+GET /api/messages/:chatId/search
+
+---
+
+## Deployment
+
+Backend deployed on Render.
+
+```
+https://chat-backend-phase1.onrender.com
+```
+
+---
+
+## Author
+
+**Gunashekar**
