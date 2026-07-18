@@ -1,177 +1,210 @@
-# Real-Time Chat Backend
+# 🚀 Real-Time Chat Backend API
 
-A scalable real-time chat backend built using Node.js, Express.js, MongoDB, JWT Authentication, and Socket.IO.
-
-## Live Demo
-
-https://chat-backend-phase1.onrender.com
-
-## GitHub Repository
-
-https://github.com/Gunashekar999/chat-backend-phase1
+A production-ready backend for a real-time chat application built using **Node.js**, **Express.js**, **MongoDB**, and **Socket.IO**. The project supports secure JWT authentication, one-to-one chats, group chats, real-time messaging, message reactions, read receipts, and interactive API documentation using Swagger.
 
 ---
 
-## Features
+## 📌 Features
 
-### Authentication
-
-- Register User
-- Login User
+### 🔐 Authentication
+- User Registration
+- User Login
 - JWT Authentication
-- Get Profile
-- Update Profile
+- Protected Routes
+- User Logout
 
-### Users
-
+### 👤 User Management
+- Get User Profile
+- Update User Profile
 - Search Users
-- Get User By ID
-- Add Contact
-- Get Contacts
+- Add Contacts
+- Get Contact List
 
-### Chats
-
-- Create Personal Chat
-- Create Group Chat
+### 💬 Chat Management
+- One-to-One Chat
+- Group Chat
 - Rename Group
-- Add Group Member
-- Remove Group Member
-- Change Group Admin
-- Get User Chats
+- Add Members
+- Remove Members
+- Leave Group
+- Transfer Group Admin
 
-### Messages
-
-- Send Message
-- Get Messages
-- Mark Messages as Read
-- Edit Message
-- Delete Message
-- Add Emoji Reactions
+### 📨 Messaging
+- Send Messages
+- Get Chat Messages
+- Edit Messages
+- Delete Messages
 - Search Messages
-
-### Real-Time Features
-
-- Socket.IO Authentication
-- One-to-One Messaging
-- Group Messaging
-- Typing Indicator
-- Stop Typing
-- Online Status
-- Offline Status
+- Message Reactions
 - Read Receipts
-- Reactions
-- Message Updates
+
+### ⚡ Real-Time Features
+- Socket.IO Authentication
+- Live Messaging
+- Join Chat Rooms
+- Leave Chat Rooms
+- Online Status Support
+
+### 📚 API Documentation
+- Swagger UI
+- JWT Authorization Support
+- Interactive API Testing
 
 ---
 
-## Tech Stack
+# 🛠️ Tech Stack
 
 - Node.js
 - Express.js
 - MongoDB Atlas
 - Mongoose
-- JWT
 - Socket.IO
-- Render
+- JWT
+- bcryptjs
+- Swagger UI
+- Nodemon
 
 ---
 
-## Installation
+# 📂 Project Structure
+
+```
+chat-backend/
+│
+├── src/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── sockets/
+│   └── app.js
+│
+├── server.js
+├── package.json
+└── README.md
+```
+
+---
+
+# ⚙️ Installation
+
+### Clone Repository
 
 ```bash
-git clone https://github.com/Gunashekar999/chat-backend-phase1.git
+git clone https://github.com/YOUR_USERNAME/chat-backend-phase1.git
+```
 
+### Move into project
+
+```bash
 cd chat-backend-phase1
+```
 
+### Install dependencies
+
+```bash
 npm install
+```
 
+### Create `.env`
+
+```env
+PORT=5000
+NODE_ENV=development
+
+MONGO_URI=your_mongodb_connection_string
+
+JWT_SECRET=your_secret_key
+
+JWT_EXPIRE=7d
+```
+
+### Run
+
+```bash
 npm run dev
 ```
 
 ---
 
-## Environment Variables
+# 📖 Swagger Documentation
+
+Open:
 
 ```
-PORT=
-NODE_ENV=
-MONGO_URI=
-JWT_SECRET=
-JWT_EXPIRE=
+http://localhost:5000/api-docs
 ```
 
 ---
 
-## API Endpoints
+# 🌐 API Endpoints
 
-### Authentication
+## Authentication
 
-POST /api/auth/register
+- POST /api/auth/register
+- POST /api/auth/login
+- POST /api/auth/logout
 
-POST /api/auth/login
+## Users
 
-GET /api/auth/profile
+- GET /api/users/profile
+- PUT /api/users/profile
+- GET /api/users/search
+- POST /api/users/contact/:userId
+- GET /api/users/contacts
 
-PUT /api/auth/profile
+## Chats
 
----
+- GET /api/chats
+- POST /api/chats
+- POST /api/chats/group
+- PUT /api/chats/group/:chatId
+- PUT /api/chats/group/:chatId/add
+- PUT /api/chats/group/:chatId/remove
+- PUT /api/chats/group/:chatId/leave
+- PUT /api/chats/group/:chatId/admin
 
-### Users
+## Messages
 
-GET /api/users
-
-GET /api/users/:id
-
-POST /api/users/contact
-
-GET /api/users/contacts
-
----
-
-### Chats
-
-GET /api/chats
-
-POST /api/chats
-
-POST /api/chats/group
-
-PUT /api/chats/group/:chatId
-
-PUT /api/chats/group/:chatId/add
-
-PUT /api/chats/group/:chatId/remove
-
-PUT /api/chats/group/:chatId/admin
+- GET /api/messages/:chatId
+- GET /api/messages/:chatId/search
+- PUT /api/messages/:chatId/read
+- PUT /api/messages/:messageId/reaction
+- PUT /api/messages/:messageId
+- DELETE /api/messages/:messageId
 
 ---
 
-### Messages
+# 🔒 Authentication
 
-GET /api/messages/:chatId
+Protected APIs require a JWT token.
 
-PUT /api/messages/:chatId/read
-
-PUT /api/messages/:messageId
-
-DELETE /api/messages/:messageId
-
-PUT /api/messages/:messageId/reaction
-
-GET /api/messages/:chatId/search
-
----
-
-## Deployment
-
-Backend deployed on Render.
+Example Header:
 
 ```
-https://chat-backend-phase1.onrender.com
+Authorization: Bearer <your_jwt_token>
 ```
 
 ---
 
-## Author
+# 🚀 Deployment
+
+Deploy using Render.
+
+Swagger:
+
+```
+https://YOUR_RENDER_URL/api-docs
+```
+
+---
+
+# 👨‍💻 Author
 
 **Gunashekar**
+
+Backend Developer
+
+GitHub:
+https://github.com/Gunashekar999
